@@ -40,12 +40,8 @@ jobs:
         with:
           lake-package-directory: comparator
 
-      - name: Build lean4export
-        working-directory: comparator
-        run: lake build lean4export
-
       - name: Run comparator tests
         working-directory: comparator
         run: |
-          export PATH="$GITHUB_WORKSPACE/nanoda/target/release:$GITHUB_WORKSPACE/comparator/.lake/packages/lean4export/.lake/build/bin:$GITHUB_WORKSPACE/landrun:$PATH"
+          export PATH="$GITHUB_WORKSPACE/nanoda/target/release:$GITHUB_WORKSPACE/landrun:$PATH"
           lean --run runtests.lean

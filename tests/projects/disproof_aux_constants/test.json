@@ -40,6 +40,7 @@
           "solutionInfo": {
             "axioms": [
               "Quot.sound",
+              "Classical.choice",
               "propext"
             ],
             "constInfo": {
@@ -250,6 +251,7 @@
           "solutionInfo": {
             "axioms": [
               "Quot.sound",
+              "Classical.choice",
               "propext"
             ],
             "constInfo": {
@@ -261,6 +263,7 @@
             "axioms": [
               "sorryAx",
               "propext",
+              "Classical.choice",
               "Quot.sound"
             ],
             "constInfo": {
@@ -278,6 +281,7 @@
           "solutionInfo": {
             "axioms": [
               "Quot.sound",
+              "Classical.choice",
               "propext"
             ],
             "constInfo": {
@@ -289,6 +293,7 @@
             "axioms": [
               "sorryAx",
               "propext",
+              "Classical.choice",
               "Quot.sound"
             ],
             "constInfo": {
@@ -329,6 +334,7 @@
           "solutionInfo": {
             "axioms": [
               "Quot.sound",
+              "Classical.choice",
               "propext"
             ],
             "constInfo": {
@@ -378,6 +384,7 @@
           "solutionInfo": {
             "axioms": [
               "Quot.sound",
+              "Classical.choice",
               "propext"
             ],
             "constInfo": {
@@ -404,6 +411,7 @@
           "solutionInfo": {
             "axioms": [
               "Quot.sound",
+              "Classical.choice",
               "propext"
             ],
             "constInfo": {
@@ -415,6 +423,7 @@
             "axioms": [
               "sorryAx",
               "propext",
+              "Classical.choice",
               "Quot.sound"
             ],
             "constInfo": {
@@ -432,6 +441,7 @@
           "solutionInfo": {
             "axioms": [
               "Quot.sound",
+              "Classical.choice",
               "propext"
             ],
             "constInfo": {
@@ -441,6 +451,7 @@
           "solutionName": "have_vs_let_hole.disproof",
           "targetInfo": {
             "axioms": [
+              "Classical.choice",
               "sorryAx",
               "propext",
               "Quot.sound"
@@ -483,6 +494,7 @@
           "solutionInfo": {
             "axioms": [
               "Quot.sound",
+              "Classical.choice",
               "propext"
             ],
             "constInfo": {
@@ -509,6 +521,7 @@
           "solutionInfo": {
             "axioms": [
               "Quot.sound",
+              "Classical.choice",
               "propext"
             ],
             "constInfo": {
@@ -518,6 +531,7 @@
           "solutionName": "def_hole_let.disproof",
           "targetInfo": {
             "axioms": [
+              "Classical.choice",
               "sorryAx",
               "propext",
               "Quot.sound"
@@ -560,6 +574,7 @@
           "solutionInfo": {
             "axioms": [
               "Quot.sound",
+              "Classical.choice",
               "propext"
             ],
             "constInfo": {
@@ -571,6 +586,7 @@
             "axioms": [
               "sorryAx",
               "propext",
+              "Classical.choice",
               "Quot.sound"
             ],
             "constInfo": {

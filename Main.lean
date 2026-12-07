@@ -5,7 +5,7 @@ Authors: Henrik Böving
 -/
 import Lean
 import Comparator
-import Export.Parse
+import LeanExport.Parse
 
 namespace Comparator
 
@@ -317,7 +317,7 @@ end Replay
 
 /-- Replays the solution into a fresh kernel environment. Returns a global error (nothing can be trusted)
 or the declarations that are not validly in the final environment; see `kernelRejections`. -/
-def runBuiltinKernel (solution : Export.ExportedEnv) (targets : Array Lean.Name := #[]) :
+def runBuiltinKernel (solution : LeanExport.ExportedEnv) (targets : Array Lean.Name := #[]) :
     M (Except String (Std.HashMap Lean.Name Replay.Failure)) := do
   IO.println "Running Lean default kernel on solution."
   let env ← Lean.mkEmptyEnvironment
@@ -365,7 +365,6 @@ def primitiveTargets : M (Array Lean.Name) := do
     ``eagerReduce,
     ``Nat,
     ``String,
-    ``String.mk,
     ``Char,
     ``optParam,
     ``autoParam,
@@ -453,7 +452,7 @@ def safeExport (module : Lean.Name) (decls : Array Lean.Name) (ignoreMissing : B
 def drainHandle (h : IO.FS.Handle) : IO Unit := do
   try while !(← h.read 65536).isEmpty do pure () catch _ => pure ()
 
-def safeExportAndParse (module : Lean.Name) (decls : Array Lean.Name) : M Export.ExportedEnv := do
+def safeExportAndParse (module : Lean.Name) (decls : Array Lean.Name) : M LeanExport.ExportedEnv := do
   let spawnArgs ← exportLandrunArgs module decls
   let proc ← IO.Process.spawn {
     cmd := (← read).whichLandrun,
@@ -477,7 +476,7 @@ def safeExportAndParse (module : Lean.Name) (decls : Array Lean.Name) : M Export
     throw <| .userError s!"Child exited with {exitCode}"
   IO.ofExcept res
 
-def exportSolution (module : Lean.Name) (decls : Array Lean.Name) : M (String × Export.ExportedEnv) := do
+def exportSolution (module : Lean.Name) (decls : Array Lean.Name) : M (String × LeanExport.ExportedEnv) := do
   if (← getExternalKernels).isEmpty then
     return ("", ← safeExportAndParse module decls)
   else
@@ -485,7 +484,7 @@ def exportSolution (module : Lean.Name) (decls : Array Lean.Name) : M (String ×
     return (exp, ← Comparator.Parse.parse exp)
 
 def parseChallenge (challengeExport : String) (theoremNames definitionNames : Array Lean.Name) :
-    IO Export.ExportedEnv := do
+    IO LeanExport.ExportedEnv := do
   let challenge ← Comparator.Parse.parse challengeExport
   for t in theoremNames do
     unless challenge.constMap.contains t do
@@ -579,18 +578,18 @@ def disproofName (n : Lean.Name) : Lean.Name := n ++ `disproof
 
 abbrev DepM := StateM (Std.HashSet Lean.Name)
 
-partial def collectDeps (env : Export.ExportedEnv) (n : Lean.Name) : DepM Unit := do
+partial def collectDeps (env : LeanExport.ExportedEnv) (n : Lean.Name) : DepM Unit := do
   if (← get).contains n then
     return
   modify (·.insert n)
   if let some info := env.constMap[n]? then
     runForUsedConsts info (collectDeps env)
 
-def getAxioms (env : Export.ExportedEnv) (n : Lean.Name) : Array Lean.Name :=
+def getAxioms (env : LeanExport.ExportedEnv) (n : Lean.Name) : Array Lean.Name :=
   let (_, deps) := (collectDeps env n).run {}
   deps.toArray.filter fun dep => match env.constMap[dep]? with | some (.axiomInfo _) => true | _ => false
 
-def getInfo (env : Export.ExportedEnv) (n : Lean.Name) : M (Option Info) := do
+def getInfo (env : LeanExport.ExportedEnv) (n : Lean.Name) : M (Option Info) := do
   let withAxioms := (← getJsonOutputPath).isSome
   return env.constMap[n]?.map fun ci => ⟨ci, if withAxioms then getAxioms env n else #[]⟩
 
@@ -601,7 +600,7 @@ structure VerifyState where
 
 abbrev VerifyM := StateRefT VerifyState M
 
-def verifyOneTheoremAttempt (challenge solution : Export.ExportedEnv) (t : Lean.Name)
+def verifyOneTheoremAttempt (challenge solution : LeanExport.ExportedEnv) (t : Lean.Name)
     (solutionName : Lean.Name) (mode : TheoremMode) (targetInfo : Info) (definitionNames : Array Lean.Name) :
     VerifyM VerificationOutcome := do
   let legalAxioms ← getLegalAxioms
@@ -623,7 +622,7 @@ def verifyOneTheoremAttempt (challenge solution : Export.ExportedEnv) (t : Lean.
 
   return ⟨targetInfo, some sInfo, fail, some mode, some solutionName⟩
 
-def verifyTheorem (challenge solution : Export.ExportedEnv) (t : Lean.Name) (definitionNames : Array Lean.Name) :
+def verifyTheorem (challenge solution : LeanExport.ExportedEnv) (t : Lean.Name) (definitionNames : Array Lean.Name) :
     VerifyM (Array (Lean.Name × VerificationOutcome)) := do
   let allowDisproofs ← getAllowDisproofs
   let targetInfo := (← getInfo challenge t).getD ⟨.axiomInfo ⟨⟨t, [], .sort .zero⟩, false⟩, #[]⟩
@@ -644,7 +643,7 @@ def verifyTheorem (challenge solution : Export.ExportedEnv) (t : Lean.Name) (def
 
   return outcomes
 
-def verifyDefinition (challenge solution : Export.ExportedEnv) (d : Lean.Name) (definitionNames : Array Lean.Name) :
+def verifyDefinition (challenge solution : LeanExport.ExportedEnv) (d : Lean.Name) (definitionNames : Array Lean.Name) :
     VerifyM VerificationOutcome := do
   let legalAxioms ← getLegalAxioms
   let targetInfo := (← getInfo challenge d).getD ⟨.axiomInfo ⟨⟨d, [], .sort .zero⟩, false⟩, #[]⟩
@@ -719,7 +718,7 @@ def mark (outcomes : Array (Lean.Name × VerificationOutcome)) (failure : Verifi
 /-- The per-target verdicts of the Lean kernel: a target is rejected if any declaration in its dependency
 closure is not validly in the replayed environment, with the kernel's message for the first rejected one
 in export order (the target itself, or a dependency it may share with other targets). -/
-def kernelRejections (solution : Export.ExportedEnv) (failed : Std.HashMap Lean.Name Replay.Failure)
+def kernelRejections (solution : LeanExport.ExportedEnv) (failed : Std.HashMap Lean.Name Replay.Failure)
     (targets : Array Lean.Name) : M (Std.HashMap Lean.Name String) := do
   if failed.isEmpty then
     IO.println "Lean default kernel accepts the solution"
@@ -753,7 +752,7 @@ def accept (outcomes : Array (Lean.Name × VerificationOutcome)) (theoremNames :
   IO.println "Your solution is okay!"
 
 /-- Statement and axiom checks for every target. The kernel has not been consulted yet. -/
-def verifyMatch (challenge solution : Export.ExportedEnv) (theoremNames : Array Lean.Name)
+def verifyMatch (challenge solution : LeanExport.ExportedEnv) (theoremNames : Array Lean.Name)
     (definitionNames : Array Lean.Name) : M (Array (Lean.Name × VerificationOutcome)) := (StateRefT'.run' · {}) do
   let primTargets ← primitiveTargets
   let legalAxioms ← getLegalAxioms
@@ -891,7 +890,7 @@ def M.run (x : M α) (cfg : Config) : IO α := do
   let cwd ← IO.Process.getCurrentDir
   let leanPrefix ← queryLeanPrefix cwd
   let gitLocation ← queryGitLocation
-  let whichLean4Export := (← IO.getEnv "COMPARATOR_LEAN4EXPORT").getD "lean4export"
+  let whichLean4Export := (← IO.getEnv "COMPARATOR_LEAN4EXPORT").getD "leanexport"
   let whichLandrun := (← IO.getEnv "COMPARATOR_LANDRUN").getD "landrun"
   let mut externalKernels := cfg.external_kernels.getD {}
   let nanodaOverride? ← IO.getEnv "COMPARATOR_NANODA"

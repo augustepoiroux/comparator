@@ -12,8 +12,3 @@ root = "Main"
 [[lean_exe]]
 name = "query_decls"
 root = "scripts.QueryDecls"
-
-[[require]]
-scope = "leanprover"
-name = "lean4export"
-rev = "v4.36.0-rc1"

@@ -4,14 +4,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Henrik Böving
 -/
 import Comparator.Util
-import Export.Parse
+import LeanExport.Parse
 
 namespace Comparator
 
 namespace Axioms
 
 structure Context where
-  solution : Export.ExportedEnv
+  solution : LeanExport.ExportedEnv
   legalAxioms : Std.HashSet Lean.Name
 
 structure State where
@@ -48,7 +48,7 @@ where
 
 end Axioms
 
-def checkAxioms (solution : Export.ExportedEnv) (theoremTargets : Array Lean.Name)
+def checkAxioms (solution : LeanExport.ExportedEnv) (theoremTargets : Array Lean.Name)
     (definitionTargets : Array Lean.Name) (legalAxioms : Array Lean.Name)
     (checked : Std.HashSet Lean.Name := {}) : Except String (Std.HashSet Lean.Name) := do
   let mut worklist := #[]

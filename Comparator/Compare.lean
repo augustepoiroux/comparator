@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Henrik Böving
 -/
 import Comparator.Axioms
-import Export.Parse
+import LeanExport.Parse
 
 open Lean
 
@@ -46,7 +46,7 @@ def isAuxName (defTargets : Std.HashSet Name) (n : Name) : Bool :=
     | _ => false
   !defTargets.contains n && go n
 
-def auxThmApp? (defTargets : Std.HashSet Name) (env : Export.ExportedEnv) (e : Expr) :
+def auxThmApp? (defTargets : Std.HashSet Name) (env : LeanExport.ExportedEnv) (e : Expr) :
     Option (TheoremVal × List Level × Array Expr) := do
   let rec head : Expr → Expr | .app f _ | .mdata _ f => head f | e => e
   let .const n ls := head e | none
@@ -79,7 +79,7 @@ abbrev MatchM := OptionT (StateM MatchState)
     if !sc && freeLevels && l1.hasParam then modify fun s => { s with levelPairs := s.levelPairs.push (l1, l2) }
     else guard (isEquivLevel l1 l2)
 
-def computeDefReach (defs : Std.HashSet Name) (chal : Export.ExportedEnv) : Std.HashSet Name :=
+def computeDefReach (defs : Std.HashSet Name) (chal : LeanExport.ExportedEnv) : Std.HashSet Name :=
   if defs.isEmpty then {} else Id.run do
     let rev : Std.HashMap Name (Array Name) := (StateT.run (m := Id) (s := {}) <|
       chal.constMap.forM fun u ci => runForUsedConsts ci fun v =>
@@ -107,7 +107,7 @@ def checkPair (pKey : PairKey) (act : MatchM Unit) : MatchM Unit := do
     act
     modify fun s => { s with pairs := s.pairs.insert pKey true }
 
-partial def matchExpr (defTargets : Std.HashSet Name) (chal sol : Export.ExportedEnv)
+partial def matchExpr (defTargets : Std.HashSet Name) (chal sol : LeanExport.ExportedEnv)
     (e1 e2 : Expr) (freeLevels : Bool := false) (ctx : Ctx := [])
     (inApp : Bool := false) (sc : Bool := false) : MatchM Unit := do
   let (a1, a2) := (e1.consumeMData, e2.consumeMData)
@@ -208,14 +208,14 @@ partial def matchExpr (defTargets : Std.HashSet Name) (chal sol : Export.Exporte
   if cache then
     modify fun s => { s with seen := s.seen.insert (sc, keyCtx, a1, a2) }
 
-def runMatch (defTargets : Std.HashSet Name) (chal sol : Export.ExportedEnv)
+def runMatch (defTargets : Std.HashSet Name) (chal sol : LeanExport.ExportedEnv)
     (es : Array (Expr × Expr)) (freeLevels : Bool := false) (defReach : Std.HashSet Name := {}) : Option MatchState :=
   let (r, s) := (es.forM fun (a, b) => matchExpr defTargets chal sol a b freeLevels).run { defReach }
   r.map fun _ => s
 
 -- Pass 1 (`freeLevels = true`) heuristically proposes challenge universe instantiations;
 -- pass 2 (`freeLevels = false`) performs the authoritative structural check.
-def checkDisproof (defTargets defReach : Std.HashSet Name) (chal sol : Export.ExportedEnv)
+def checkDisproof (defTargets defReach : Std.HashSet Name) (chal sol : LeanExport.ExportedEnv)
     (chalType : Expr) (chalLevels : List Name) (solType : Expr) (solLevels : List Name) : Option (Array Name) := do
   let (outer, exp) ← match solType.consumeMData with
     | .forallE _ exp c _ => if c.consumeMData == .const ``False [] then some (``False, exp) else none
@@ -239,8 +239,8 @@ def checkDisproof (defTargets defReach : Std.HashSet Name) (chal sol : Export.Ex
 namespace Compare
 
 structure Context where
-  challenge : Export.ExportedEnv
-  solution : Export.ExportedEnv
+  challenge : LeanExport.ExportedEnv
+  solution : LeanExport.ExportedEnv
   definitionTargets : Std.HashSet Lean.Name
   defReach : Std.HashSet Lean.Name
 
@@ -275,7 +275,7 @@ def stripConstExprs (isDefTarget : Bool) (ci : ConstantInfo) : ConstantInfo × A
 
 -- Fast path: identical expressions with no aux constants match structurally (`getUsedConstants` includes `.proj`).
 #guard ((Expr.proj ``Prod 0 (.bvar 0)).getUsedConstants).contains ``Prod
-def matchConst (defTargets defReach : Std.HashSet Name) (chal sol : Export.ExportedEnv)
+def matchConst (defTargets defReach : Std.HashSet Name) (chal sol : LeanExport.ExportedEnv)
     (isDefTarget : Bool) (c1 c2 : ConstantInfo) : Option (ConstantInfo × Array Name) := do
   let (m1, es1) := stripConstExprs isDefTarget c1
   let (m2, es2) := stripConstExprs isDefTarget c2
@@ -306,7 +306,7 @@ partial def loop : CompareM Unit := do
 
 end Compare
 
-def compareAt (challenge solution : Export.ExportedEnv) (theoremTargets : Array Lean.Name)
+def compareAt (challenge solution : LeanExport.ExportedEnv) (theoremTargets : Array Lean.Name)
     (definitionTargets : Array Lean.Name) (primitive : Array Lean.Name) (allowDisproofs : Bool := false)
     (checked : Std.HashSet Lean.Name := {}) (allDefinitionTargets : Array Lean.Name := definitionTargets)
     (defReach? : Option (Std.HashSet Lean.Name) := none) :

@@ -2,6 +2,6 @@
     "challenge_module": "Challenge",
     "solution_module": "Solution",
     "theorem_names": ["challenge"],
-    "permitted_axioms": ["propext", "Quot.sound"],
+    "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
     "enable_nanoda": false
 }

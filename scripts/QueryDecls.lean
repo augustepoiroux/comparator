@@ -1,7 +1,9 @@
-import Lean
-import Export
+module
 
-open Lean
+import Lean
+import all LeanExport.Basic
+
+open Lean LeanExport
 
 partial def collectAxiomsCached (env : Environment)
     (cache : IO.Ref (Std.HashMap Name (Array Name))) (c : Name) : IO (Array Name) := do
@@ -109,7 +111,7 @@ def runExportOmitProofs (args : List String) : IO Unit := do
       modify (fun st => { st with noMDataExprs := {} })
       dumpConstantOmitProofs axiomCache c
 
-def main (args : List String) : IO Unit := do
+public def main (args : List String) : IO Unit := do
   if args.head? == some "export-omit-proofs" then
     return ← runExportOmitProofs (args.drop 1)
   let oleanPath : System.FilePath := args[0]!

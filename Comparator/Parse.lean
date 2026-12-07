@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Henrik Böving
 -/
 import Lean
-import Export.Parse
+import LeanExport.Parse
 
 namespace Comparator.Parse
 open Lean
@@ -217,7 +217,7 @@ partial def parseLines (s : String) (pos : Nat) : M Unit := do
     parseLine s pos lf
     parseLines s (lf + 1)
 
-def parse (s : String) : IO Export.ExportedEnv := do
+def parse (s : String) : IO LeanExport.ExportedEnv := do
   if s.isEmpty then return { constMap := {}, constOrder := #[] }
   let lf := scanLineEnd s 0
   if lf > s.utf8ByteSize then throw (.userError "NUL byte in export")
@@ -232,7 +232,7 @@ partial def parseStreamLines (stream : IO.FS.Stream) (st : State) : IO State := 
   | .ok _ st' => parseStreamLines stream st'
   | .error e _ => throw (.userError e)
 
-def parseStream (stream : IO.FS.Stream) : IO Export.ExportedEnv := do
+def parseStream (stream : IO.FS.Stream) : IO LeanExport.ExportedEnv := do
   let hdr ← stream.getLine
   if hdr.isEmpty then return { constMap := {}, constOrder := #[] }
   if scanLineEnd hdr 0 > hdr.utf8ByteSize then throw (.userError "NUL byte in export")
